@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHU 광주보건대학교</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+    background: linear-gradient(135deg, #E8EAF6 0%, #EDE7F6 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  #app {
+    width: 390px;
+    height: 844px;
+    background: #F5F6FA;
+    border-radius: 44px;
+    overflow: hidden;
+    box-shadow: 0 32px 80px rgba(108,99,255,0.18), 0 0 0 1px rgba(108,99,255,0.1);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  @media (max-width: 430px) {
+    body { padding: 0; align-items: flex-start; background: #F5F6FA; }
+    #app { width: 100vw; height: 100vh; border-radius: 0; }
+  }
+  .status-bar {
+    padding: 14px 28px 0;
+    display: flex;
+    justify-content: space-between;
+    color: #999;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    background: #F5F6FA;
+  }
+  .content {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    scrollbar-width: none;
+    background: #F5F6FA;
+  }
+  .content::-webkit-scrollbar { display: none; }
+  .bottom-nav {
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(0,0,0,0.07);
+    display: flex;
+    padding: 10px 0 22px;
+    z-index: 10;
+  }
+  .nav-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.5px;
+    font-weight: 400;
+    color: #C0C0CC;
+    transition: all 0.2s;
+    padding: 4px 0;
+  }
+  .nav-btn.active { color: #6C63FF; font-weight: 700; }
+  .nav-btn .nav-icon { font-size: 20px; filter: grayscale(1) opacity(0.4); transform: scale(1); transition: all 0.2s; }
+  .nav-btn.active .nav-icon { filter: none; transform: scale(1.12); }
+
+  /* TAB PAGES */
+  .tab-page { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; background: #F5F6FA; }
+  .tab-page.active { display: flex; }
+
+  /* MODAL / OVERLAY */
+  .overlay {
+    position: absolute; inset: 0;
+    background: rgba(60,60,80,0.5);
+    display: flex; align-items: flex-end;
+    z-index: 100;
+  }
+  .overlay.full-screen {
+    background: #F5F6FA;
+    display: flex; flex-direction: column;
+    align-items: stretch;
+    z-index: 110;
+  }
+  .sheet {
+    width: 100%;
+    background: #fff;
+    border-radius: 28px 28px 0 0;
+    padding: 28px 24px 40px;
+    color: #1a1a2e;
+    box-shadow: 0 -4px 32px rgba(108,99,255,0.1);
+  }
+  .sheet-handle {
+    width: 40px; height: 4px;
+    background: #E0E0EC;
+    border-radius: 2px;
+    margin: 0 auto 24px;
+  }
+  .hidden { display: none !important; }
+  button, input { font-family: inherit; }
+
+  /* SCROLLBAR for horizontal */
+  .hscroll { overflow-x: auto; scrollbar-width: none; }
+  .hscroll::-webkit-scrollbar { display: none; }
+
+  /* INPUT */
+  input[type=text] {
+    background: #fff;
+    border: 1.5px solid #E8E8F0;
+    border-radius: 16px;
+    color: #1a1a2e;
+    font-size: 14px;
+    padding: 13px 44px 13px 46px;
+    width: 100%;
+    outline: none;
+    transition: all 0.2s;
+    box-shadow: 0 1px 4px rgba(108,99,255,0.06);
+  }
+  input[type=text]:focus {
+    background: #fff;
+    border-color: #6C63FF;
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.1);
+  }
+  input[type=text]::placeholder { color: #B0B0C0; }
+
+  /* CARD */
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid #EBEBF5;
+    box-shadow: 0 2px 8px rgba(108,99,255,0.06);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span id="timeStr" style="color:#666">11:00</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="mainContent">
+
+    <!-- ── HOME TAB ── -->
+    <div class="tab-page active" id="tab-home">
+      <div style="flex:1;overflow-y:auto;scrollbar-width:none;min-height:0;padding:16px 22px 20px">
+        <!-- Header -->
+        <div style="margin-bottom:18px">
+          <div style="color:#AAA;font-size:12px;margin-bottom:4px">3월 10일 (화)</div>
+          <div style="color:#1a1a2e;font-size:24px;font-weight:900;letter-spacing:-0.8px">안녕하세요, 장한솔 👋</div>
+          <div style="color:#AAA;font-size:12px;margin-top:4px">간호학과 · 4학년 · 광주보건대학교</div>
+        </div>
+
+        <!-- 출석체크 슬라이드 -->
+        <div style="background:linear-gradient(135deg,rgba(108,99,255,0.12),rgba(161,140,209,0.08));border:1px solid rgba(108,99,255,0.25);border-radius:24px;padding:18px 20px;margin-bottom:22px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div>
+              <div style="color:#1a1a2e;font-size:15px;font-weight:800">오늘의 출석체크</div>
+              <div id="attendSummary" style="color:#AAA;font-size:11px;margin-top:2px">0 / 3 완료</div>
+            </div>
+            <div style="position:relative;width:40px;height:40px">
+              <svg width="40" height="40" style="transform:rotate(-90deg)">
+                <circle cx="20" cy="20" r="16" fill="none" stroke="#E8E8F8" stroke-width="4"/>
+                <circle id="attendCircle" cx="20" cy="20" r="16" fill="none" stroke="#43C6AC" stroke-width="4" stroke-dasharray="0 100.5" stroke-linecap="round" style="transition:stroke-dasharray 0.6s ease"/>
+              </svg>
+              <div id="attendCircleText" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#1a1a2e;font-size:10px;font-weight:800">0/3</div>
+            </div>
+          </div>
+
+          <!-- 슬라이드 카드 -->
+          <div id="slideCard" style="transition:all 0.35s"></div>
+
+          <!-- 도트 -->
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px">
+            <button onclick="slidePrev()" style="background:none;border:none;color:#AAA;font-size:20px;cursor:pointer;padding:0 2px;line-height:1">‹</button>
+            <div id="slideDots" style="display:flex;gap:5px;align-items:center"></div>
+            <button onclick="slideNext()" style="background:none;border:none;color:#AAA;font-size:20px;cursor:pointer;padding:0 2px;line-height:1">›</button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div style="display:flex;gap:10px;margin-bottom:22px">
+          <div style="flex:1;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.2);border-radius:16px;padding:12px 10px">
+            <div style="color:#BBB;font-size:9px;margin-bottom:4px">이번주 강의</div>
+            <div style="color:#1a1a2e;font-size:18px;font-weight:900">12<span style="font-size:10px;color:#AAA">개</span></div>
+          </div>
+          <div onclick="openCredits()" style="flex:2;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.2);border-radius:16px;padding:12px 14px;cursor:pointer">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div style="color:#BBB;font-size:9px;margin-bottom:4px">총 이수학점</div>
+              <span style="color:#6C63FF;font-size:9px;font-weight:700">상세 →</span>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:6px">
+              <span style="color:#1a1a2e;font-size:18px;font-weight:900">100</span>
+              <span style="font-size:10px;color:#AAA">/ 130학점</span>
+            </div>
+            <div style="background:#F5F6FA;border-radius:4px;height:4px">
+              <div style="width:76.9%;height:100%;border-radius:4px;background:linear-gradient(90deg,#6C63FF,#A18CD1)"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 빠른 메뉴 -->
+        <div style="margin-bottom:10px"><span style="color:#1a1a2e;font-size:15px;font-weight:700">빠른 메뉴</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px">
+          <div onclick="openMeal()" style="background:#F7971E15;border:1px solid rgba(247,151,30,0.3);border-radius:18px;padding:18px 16px;cursor:pointer;display:flex;align-items:center;gap:14px">
+            <span style="font-size:26px">🍽️</span>
+            <div><div style="color:#1a1a2e;font-weight:700;font-size:14px">오늘 학식</div><div style="color:#AAA;font-size:11px;margin-top:2px">메뉴 보기</div></div>
+          </div>
+          <div onclick="openLibrary()" style="background:#FF658415;border:1px solid rgba(255,101,132,0.3);border-radius:18px;padding:18px 16px;cursor:pointer;display:flex;align-items:center;gap:14px">
+            <span style="font-size:26px">📗</span>
+            <div><div style="color:#1a1a2e;font-weight:700;font-size:14px">도서검색</div><div style="color:#AAA;font-size:11px;margin-top:2px">D-3 반납임박</div></div>
+          </div>
+          <div onclick="openCosmos()" style="background:#43C6AC15;border:1px solid rgba(67,198,172,0.3);border-radius:18px;padding:18px 16px;cursor:pointer;display:flex;align-items:center;gap:14px">
+            <span style="font-size:26px">🌸</span>
+            <div><div style="color:#1a1a2e;font-weight:700;font-size:14px">코스모스</div><div style="color:#AAA;font-size:11px;margin-top:2px">강의 앱으로 이동</div></div>
+          </div>
+          <div onclick="goTab('study')" style="background:#6C63FF15;border:1px solid rgba(108,99,255,0.3);border-radius:18px;padding:18px 16px;cursor:pointer;display:flex;align-items:center;gap:14px">
+            <span style="font-size:26px">📖</span>
+            <div><div style="color:#1a1a2e;font-weight:700;font-size:14px">스터디룸</div><div style="color:#AAA;font-size:11px;margin-top:2px">지금 예약하기</div></div>
+          </div>
+        </div>
+
+        <!-- 공지사항 -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <span style="color:#1a1a2e;font-size:15px;font-weight:700">공지사항</span>
+        </div>
+        <div id="noticeList"></div>
+      </div>
+    </div>
+
+    <!-- ── TIMETABLE TAB ── -->
+    <div class="tab-page" id="tab-timetable">
+      <div style="flex:1;overflow-y:auto;scrollbar-width:none;min-height:0;padding:20px 0">
+        <div style="padding:0 22px;margin-bottom:18px">
+          <div style="color:#AAA;font-size:12px">2026학년도 1학기</div>
+          <div style="color:#1a1a2e;font-size:22px;font-weight:900;letter-spacing:-0.5px">시간표</div>
+        </div>
+        <div class="hscroll">
+          <div style="min-width:340px;padding:0 14px" id="timetableGrid"></div>
+        </div>
+        <div style="padding:18px 22px 0">
+          <div style="color:#CCC;font-size:11px;margin-bottom:12px">수강 과목</div>
+          <div id="courseList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ATTENDANCE TAB ── -->
+    <div class="tab-page" id="tab-attendance">
+      <div id="attendanceContent" style="flex:1;overflow-y:auto;scrollbar-width:none;min-height:0;padding:20px 22px"></div>
+    </div>
+
+    <!-- ── PRACTICE TAB ── -->
+    <div class="tab-page" id="tab-practice">
+      <div id="practiceContent" style="flex:1;overflow-y:auto;scrollbar-width:none;min-height:0;padding:20px 22px"></div>
+    </div>
+
+    <!-- ── PORTAL TAB ── -->
+    <div class="tab-page" id="tab-portal">
+      <div style="flex:1;overflow-y:auto;scrollbar-width:none;min-height:0;padding:20px 22px">
+        <div style="color:#AAA;font-size:12px">광주보건대학교</div>
+        <div style="color:#1a1a2e;font-size:22px;font-weight:900;letter-spacing:-0.5px;margin-bottom:16px">학생서비스</div>
+        <a href="https://mtis.ghu.ac.kr/" target="_blank" style="text-decoration:none;display:block;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,rgba(108,99,255,0.18),rgba(161,140,209,0.12));border:1.5px solid rgba(108,99,255,0.4);border-radius:20px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="width:48px;height:48px;background:#6C63FF22;border:1.5px solid #6C63FF44;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px">🏫</div>
+              <div>
+                <div style="color:#1a1a2e;font-weight:800;font-size:15px">종합정보시스템 (TIS)</div>
+                <div style="color:#A18CD1;font-size:12px;margin-top:3px">mtis.ghu.ac.kr · SSO 자동 로그인</div>
+              </div>
+            </div>
+            <div style="color:#6C63FF;font-size:20px;font-weight:700">→</div>
+          </div>
+        </a>
+        <div id="portalGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+      </div>
+    </div>
+
+    <!-- ── STUDY TAB ── -->
+    <div class="tab-page" id="tab-study">
+      <div id="studyContent" style="flex:1;overflow-y:auto;scrollbar-width:none;min-height:0;padding:20px 22px"></div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="goTab('home')" id="nav-home"><span class="nav-icon">🏠</span>홈</button>
+    <button class="nav-btn" onclick="goTab('timetable')" id="nav-timetable"><span class="nav-icon">📅</span>시간표</button>
+    <button class="nav-btn" onclick="goTab('attendance')" id="nav-attendance"><span class="nav-icon">✅</span>출석</button>
+    <button class="nav-btn" onclick="goTab('practice')" id="nav-practice"><span class="nav-icon">🏥</span>현장실습</button>
+    <button class="nav-btn" onclick="goTab('portal')" id="nav-portal"><span class="nav-icon">🏫</span>학생서비스</button>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- TIS Modal -->
+  <div class="overlay hidden" id="tisModal" onclick="closeTisModal()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+        <div id="tisIcon" style="width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px"></div>
+        <div><div id="tisLabel" style="font-size:20px;font-weight:800;color:#1a1a2e"></div><div id="tisDesc" style="color:#999;font-size:13px;margin-top:2px"></div></div>
+      </div>
+      <div style="background:#F5F6FA;border:1px solid #EBEBF5;border-radius:16px;padding:16px 20px;display:flex;justify-content:space-between;margin-bottom:16px">
+        <span id="tisPreviewLabel" style="color:#AAA;font-size:13px"></span>
+        <span id="tisPreviewValue" style="font-weight:700;font-size:15px"></span>
+      </div>
+      <div id="tisDetail" style="background:#F5F6FA;border-radius:14px;padding:14px 18px;color:#666;font-size:13px;line-height:1.7;margin-bottom:16px;white-space:pre-line"></div>
+      <div style="display:flex;align-items:center;gap:8px;background:#F0EFFE;border:1px solid #D8D5FF;border-radius:12px;padding:10px 14px;margin-bottom:20px">
+        <span style="font-size:16px">🔐</span>
+        <span style="color:#888;font-size:12px">SSO 자동 로그인 · <span style="color:#6C63FF">tis.ghu.ac.kr</span></span>
+      </div>
+      <button id="tisOpenBtn" style="width:100%;padding:16px;border:none;border-radius:16px;color:#1a1a2e;font-weight:800;font-size:16px;cursor:pointer">종합정보시스템에서 열기 →</button>
+    </div>
+  </div>
+
+  <!-- Notice Modal -->
+  <div class="overlay hidden" id="noticeModal" onclick="closeNoticeModal()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <span id="noticeCat" style="display:inline-block;background:#F0EFFE;color:#6C63FF;font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;margin-bottom:14px"></span>
+      <div id="noticeTitle" style="font-size:18px;font-weight:700;line-height:1.5;margin-bottom:8px;color:#1a1a2e"></div>
+      <div id="noticeDate" style="color:#AAA;font-size:13px;margin-bottom:20px"></div>
+      <div style="background:#F5F6FA;border-radius:14px;padding:16px 18px;color:#666;font-size:14px;line-height:1.8;margin-bottom:20px">
+        공지사항 전체 내용은 광주보건대학교 홈페이지에서 확인하실 수 있습니다.
+      </div>
+      <a id="noticeLinkBtn" href="" target="_blank" style="display:block;width:100%;padding:16px;background:linear-gradient(135deg,#6C63FF,#A18CD1);border:none;border-radius:16px;color:white;font-weight:800;font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box">홈페이지에서 전체보기 →</a>
+      <button onclick="closeNoticeModal()" style="width:100%;margin-top:10px;padding:13px;background:none;border:1.5px solid #E0E0EC;border-radius:16px;color:#888;font-weight:600;font-size:14px;cursor:pointer">닫기</button>
+    </div>
+  </div>
+
+  <!-- Cosmos Modal — 내용을 JS로 렌더링 -->
+  <div class="overlay hidden" id="cosmosModal" onclick="closeCosmosModal()">
+    <div class="sheet" onclick="event.stopPropagation()" id="cosmosSheet">
+      <div class="sheet-handle"></div>
+    </div>
+  </div>
+
+  <!-- Credits Modal — 내용을 JS로 렌더링 -->
+  <div class="overlay hidden" id="creditsModal" onclick="closeCredits()">
+    <div class="sheet" onclick="event.stopPropagation()" style="max-height:90vh;overflow-y:auto" id="creditsSheet">
+      <div class="sheet-handle"></div>
+    </div>
+  </div>
+
+  <!-- Library Overlay -->
+  <div class="overlay full-screen hidden" id="libraryOverlay">
+    <div class="status-bar" style="flex-shrink:0"><span id="libTimeStr">11:00</span><span>📶 🔋</span></div>
+    <div class="content" id="libraryContent" style="padding-bottom:80px"></div>
+    <div style="position:absolute;bottom:0;left:0;right:0;padding:10px 16px 28px;background:rgba(255,255,255,0.97);border-top:1px solid #E8E8F0">
+      <button onclick="closeLibrary()" style="width:100%;padding:14px;background:#F5F6FA;border:1px solid #E8E8F0;border-radius:14px;color:#555;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:18px">‹</span> 홈으로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- Meal Overlay -->
+  <div class="overlay full-screen hidden" id="mealOverlay">
+    <div class="status-bar" style="flex-shrink:0"><span id="mealTimeStr">11:00</span><span>📶 🔋</span></div>
+    <div class="content" id="mealContent" style="padding-bottom:80px"></div>
+    <div style="position:absolute;bottom:0;left:0;right:0;padding:10px 16px 28px;background:rgba(255,255,255,0.97);border-top:1px solid #E8E8F0">
+      <button onclick="closeMeal()" style="width:100%;padding:14px;background:#F5F6FA;border:1px solid #E8E8F0;border-radius:14px;color:#555;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:18px">‹</span> 홈으로 돌아가기</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const timetableData = [
+  {id:1, name:"통합간호실무", prof:"이초원", room:"050310", day:0, startHour:10, duration:2, color:"#6C63FF"},
+  {id:2, name:"간호관리학",   prof:"고정연", room:"050310", day:0, startHour:13, duration:2, color:"#FF6584"},
+  {id:3, name:"간호정보학",   prof:"김현우", room:"030105", day:0, startHour:16, duration:2, color:"#43C6AC"},
+  {id:4, name:"간호관리학",   prof:"고정연", room:"050310", day:1, startHour:11, duration:2, color:"#FF6584"},
+  {id:5, name:"통합간호실무", prof:"심미라", room:"050310", day:1, startHour:14, duration:2, color:"#6C63FF"},
+  {id:6, name:"지역사회간호학",prof:"신승옥",room:"050310", day:1, startHour:16, duration:2, color:"#F7971E"},
+  {id:7, name:"성인간호학",   prof:"김지현", room:"050310", day:2, startHour:9,  duration:2, color:"#A18CD1"},
+  {id:8, name:"간호정보학",   prof:"김현우", room:"030105", day:2, startHour:11, duration:2, color:"#43C6AC"},
+  {id:9, name:"보건의료정책", prof:"노은경", room:"050310", day:3, startHour:12, duration:2, color:"#FF6584"},
+  {id:10,name:"핵심술기실습", prof:"이윤경", room:"050407", day:3, startHour:14, duration:4, color:"#43C6AC"},
+  {id:11,name:"부인과간호학", prof:"장혜란", room:"050310", day:4, startHour:9,  duration:2, color:"#F7971E"},
+  {id:12,name:"성인간호학",   prof:"김지현", room:"050310", day:4, startHour:11, duration:2, color:"#A18CD1"},
+];
+
+const attendanceData = {
+  1:  {name:"통합간호실무",   total:20, attended:19, records:[{date:"2026-03-03",status:"출석"},{date:"2026-03-10",status:"출석"},{date:"2026-03-17",status:"출석"},{date:"2026-03-24",status:"지각"}]},
+  2:  {name:"간호관리학",     total:18, attended:17, records:[{date:"2026-03-04",status:"출석"},{date:"2026-03-11",status:"출석"},{date:"2026-03-18",status:"결석"},{date:"2026-03-25",status:"출석"}]},
+  3:  {name:"간호정보학",     total:16, attended:16, records:[{date:"2026-03-05",status:"출석"},{date:"2026-03-12",status:"출석"},{date:"2026-03-19",status:"출석"},{date:"2026-03-26",status:"출석"}]},
+  6:  {name:"지역사회간호학", total:17, attended:15, records:[{date:"2026-03-05",status:"출석"},{date:"2026-03-12",status:"결석"},{date:"2026-03-19",status:"출석"},{date:"2026-03-26",status:"결석"}]},
+  7:  {name:"성인간호학",     total:19, attended:19, records:[{date:"2026-03-05",status:"출석"},{date:"2026-03-12",status:"출석"},{date:"2026-03-19",status:"출석"},{date:"2026-03-26",status:"출석"}]},
+  9:  {name:"보건의료정책",   total:14, attended:13, records:[{date:"2026-03-06",status:"출석"},{date:"2026-03-13",status:"출석"},{date:"2026-03-20",status:"지각"},{date:"2026-03-27",status:"출석"}]},
+  10: {name:"핵심술기실습",   total:12, attended:12, records:[{date:"2026-03-06",status:"출석"},{date:"2026-03-13",status:"출석"},{date:"2026-03-20",status:"출석"},{date:"2026-03-27",status:"출석"}]},
+  11: {name:"부인과간호학",   total:15, attended:14, records:[{date:"2026-03-07",status:"출석"},{date:"2026-03-14",status:"출석"},{date:"2026-03-21",status:"결석"},{date:"2026-03-28",status:"출석"}]},
+};
+
+const tisMenus = [
+  {id:"course-reg", icon:"📝", label:"수강신청",   desc:"강좌 신청·변경",     color:"#FF6584", badge:1, detail:"2026-2학기 수강신청을 진행합니다.\n신청 기간 및 잔여석을 확인하세요.", preview:{label:"신청 기간", value:"6/23 – 6/27"}},
+  {id:"syllabus",   icon:"📋", label:"강의계획서", desc:"강좌별 계획서 조회",  color:"#A18CD1", badge:0, detail:"수강 중이거나 신청 예정인 강좌의 강의계획서를 조회합니다.",    preview:{label:"현재 학기",  value:"2026-1학기"}},
+  {id:"grade",      icon:"📊", label:"성적조회",   desc:"학기별 GPA",          color:"#6C63FF", badge:0, detail:"2026-1학기 성적을 조회합니다.\n종합정보시스템(tis.ghu.ac.kr)으로 이동합니다.", preview:{label:"최근 GPA", value:"3.8 / 4.5"}},
+  {id:"enroll",     icon:"🎓", label:"학적관리",   desc:"휴학·복학 신청",      color:"#FF6584", badge:0, detail:"휴학, 복학, 자퇴 등 학적 변동 업무를 처리합니다.",              preview:{label:"현재 상태", value:"재학 중"}},
+  {id:"scholarship",icon:"💰", label:"장학수혜",   desc:"장학금 내역",          color:"#43C6AC", badge:1, detail:"장학금 수혜 내역을 확인하고 신청 가능한 장학제도를 안내받습니다.", preview:{label:"수혜 금액", value:"연 120만원"}},
+  {id:"tuition",    icon:"🏦", label:"등록금납부", desc:"납부 여부 확인",       color:"#F7971E", badge:0, detail:"2026-1학기 등록금 납부 내역을 확인합니다.",                      preview:{label:"납부 상태", value:"✅ 납부완료"}},
+  {id:"volunteer",  icon:"🤝", label:"봉사시간",   desc:"사회봉사 관리",        color:"#A18CD1", badge:0, detail:"사회봉사 활동 시간을 조회하고 등록합니다.",                       preview:{label:"누적 시간", value:"32시간"}},
+  {id:"portfolio",  icon:"📁", label:"포트폴리오", desc:"자격증·경력",          color:"#FF6584", badge:2, detail:"자격증, 수상 내역, 대외 활동 등 포트폴리오를 작성합니다.",        preview:{label:"등록 항목", value:"자격증 3건"}},
+  {id:"certificate",icon:"📜", label:"증명서발급", desc:"재학·성적증명서",      color:"#6C63FF", badge:0, detail:"재학증명서, 성적증명서, 졸업증명서를 온라인으로 발급합니다.",     preview:{label:"최근 발급", value:"재학증명서"}},
+  {id:"lms",        icon:"💻", label:"LMS 강의",   desc:"온라인 강의",          color:"#43C6AC", badge:3, detail:"LMS(lms.ghu.ac.kr)에서 강의 자료를 확인하고 과제를 제출합니다.", preview:{label:"미확인 공지", value:"3건"}},
+];
+
+const notices = [
+  {id:1, title:"2026-1학기 등록금 납부 기간 안내",     date:"2026-03-01", category:"등록금", isNew:true,  url:"https://www.ghu.ac.kr/Notice/1"},
+  {id:2, title:"3월 6일(금) 개교기념일 휴교 안내",      date:"2026-02-28", category:"학사",  isNew:true,  url:"https://www.ghu.ac.kr/Notice/1?category=학사"},
+  {id:3, title:"신입생 OT 일정 및 장소 안내",           date:"2026-02-25", category:"행사",  isNew:true,  url:"https://www.ghu.ac.kr/Notice/1"},
+  {id:4, title:"2026학년도 장학생 선발 안내",            date:"2026-02-20", category:"장학",  isNew:false, url:"https://www.ghu.ac.kr/Notice/1?category=장학"},
+  {id:5, title:"전자출결 시스템 이용 방법 안내",         date:"2026-02-18", category:"공지",  isNew:false, url:"https://www.ghu.ac.kr/Notice/1"},
+];
+
+const studyRooms = [
+  {id:1, name:"스터디룸 A",   building:"도서관 3층",   capacity:4,  amenities:["화이트보드","모니터"],                       color:"#6C63FF"},
+  {id:2, name:"스터디룸 B",   building:"도서관 3층",   capacity:6,  amenities:["화이트보드","모니터","빔프로젝터"],           color:"#43C6AC"},
+  {id:3, name:"스터디룸 C",   building:"도서관 4층",   capacity:4,  amenities:["화이트보드"],                                 color:"#FF6584"},
+  {id:4, name:"스터디룸 D",   building:"도서관 4층",   capacity:8,  amenities:["화이트보드","모니터","빔프로젝터"],           color:"#F7971E"},
+  {id:5, name:"팀 프로젝트실",building:"학생회관 2층", capacity:10, amenities:["화이트보드","모니터","빔프로젝터","냉장고"],   color:"#A18CD1"},
+  {id:6, name:"소그룹실",     building:"학생회관 2층", capacity:3,  amenities:["화이트보드"],                                 color:"#F7971E"},
+];
+
+const timeSlots = ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
+
+let bookings = {
+  "1-2026-03-06-09:00":{name:"박서준 외 3명"},
+  "1-2026-03-06-10:00":{name:"박서준 외 3명"},
+  "2-2026-03-06-13:00":{name:"김지원 외 5명"},
+  "2-2026-03-06-14:00":{name:"김지원 외 5명"},
+  "3-2026-03-06-11:00":{name:"이민지 외 2명"},
+  "4-2026-03-06-15:00":{name:"최현수 외 7명"},
+  "4-2026-03-06-16:00":{name:"최현수 외 7명"},
+  "4-2026-03-06-17:00":{name:"최현수 외 7명"},
+};
+let myBookings = [];
+
+const libraryDB = [
+  {id:1, title:"인체해부학 아틀라스",  author:"Frank H. Netter",   publisher:"엘스비어",     year:2022, category:"의학",  available:true,  location:"3층 의학자료실 RA 791.N4",      cover:"🫀"},
+  {id:2, title:"의료법규와 의료윤리",  author:"김계현",             publisher:"현문사",       year:2023, category:"보건",  available:false, location:"2층 보건학자료실 R 726.K5",      cover:"⚖️"},
+  {id:3, title:"방사선 물리학",        author:"이재승",             publisher:"청구문화사",   year:2021, category:"방사선",available:true,  location:"3층 의학자료실 R 895.L4",        cover:"☢️"},
+  {id:4, title:"임상실습 가이드북",    author:"대한임상실습교육학회",publisher:"고려의학",     year:2023, category:"임상",  available:true,  location:"2층 보건학자료실 R 834.I5",      cover:"🏥"},
+  {id:5, title:"보건통계학",           author:"강영호",             publisher:"한울아카데미", year:2022, category:"보건",  available:false, location:"2층 보건학자료실 RA 409.K3",     cover:"📊"},
+  {id:6, title:"의학용어",             author:"대한의사협회",       publisher:"아카데미아",   year:2023, category:"의학",  available:true,  location:"1층 일반자료실 R 123.D3",        cover:"🔤"},
+  {id:7, title:"CT·MRI 영상해부학",   author:"윤형진",             publisher:"범문에듀케이션",year:2022, category:"방사선",available:true,  location:"3층 의학자료실 R 895.5.Y8",      cover:"🖥️"},
+  {id:8, title:"공중보건학",           author:"남철현",             publisher:"계축문화사",   year:2023, category:"보건",  available:false, location:"2층 보건학자료실 RA 425.N3",     cover:"🌍"},
+  {id:9, title:"해부생리학",           author:"강병철",             publisher:"정담미디어",   year:2021, category:"의학",  available:true,  location:"3층 의학자료실 QP 34.K3",        cover:"🧬"},
+  {id:10,title:"스트레스와 정신건강",  author:"이선혜",             publisher:"학지사",       year:2022, category:"심리",  available:true,  location:"1층 일반자료실 RC 455.L4",       cover:"🧠"},
+];
+const myLoanBooks = [
+  {id:2, title:"의료법규와 의료윤리", dueDate:"2026-03-09", daysLeft:3},
+  {id:5, title:"보건통계학",          dueDate:"2026-03-15", daysLeft:9},
+];
+
+const todayMeal = {
+  date:"2026년 3월 6일 (금)",
+  courseA:{label:"코스 A", color:"#F7971E", emoji:"🍱", main:"돈까스 정식",     items:["한돈 돈까스","공기밥","된장국","깍두기","단무지"],             kcal:820, price:"3,500원"},
+  courseB:{label:"코스 B", color:"#6C63FF", emoji:"🥗", main:"제육볶음 정식",   items:["매콤제육볶음","공기밥","미역국","콩나물무침","김치"],             kcal:750, price:"3,500원"},
+  special:{label:"특식",   color:"#FF6584", emoji:"🍜", main:"삼겹살 구이 세트",items:["국내산 삼겹살","쌈채소","된장찌개","공기밥","쌈장"],             kcal:950, price:"5,000원"},
+  ramen:  {label:"라면",   color:"#43C6AC", emoji:"🍝", main:"라면 코너",        items:["신라면","참깨라면","짜파게티","계란 추가 가능","김치 제공"],      kcal:520, price:"1,500원~"},
+};
+
+const myPractice = {
+  hospital:"전남대학교병원", hospitalEng:"Chonnam National University Hospital",
+  department:"내과 병동 3W", period:"2026.03.02 – 2026.04.25",
+  supervisor:"김수진 교수", startTime:"07:30", endTime:"16:00",
+  totalWeeks:8, currentWeek:2,
+  address:"광주광역시 동구 학동로 42", phone:"062-220-5114",
+  bus:"순환 01, 19, 27번 → 전남대병원 하차", subway:"도보 15분 (광주역 방면)",
+  memo:"간호사실 위치: 3층 중앙 엘리베이터 우측\n탈의실: B1 간호부 옆\n식당: 1층 구내식당 (7:00–19:00)",
+};
+const allPracticeSchedule = [
+  {week:"1–2주",period:"2026.03.02 – 2026.03.13",hospital:"전남대학교병원",dept:"내과 병동 3W",    status:"진행중"},
+  {week:"3–4주",period:"2026.03.16 – 2026.03.27",hospital:"전남대학교병원",dept:"외과 병동 5W",    status:"예정"},
+  {week:"5–6주",period:"2026.03.30 – 2026.04.10",hospital:"광주기독병원",  dept:"응급의학과",       status:"예정"},
+  {week:"7–8주",period:"2026.04.13 – 2026.04.25",hospital:"광주기독병원",  dept:"중환자실 ICU",     status:"예정"},
+];
+const practiceStatusColor = {"진행중":"#43C6AC","예정":"#6C63FF","완료":"#F7971E"};
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let currentTab = "home";
+let checkedIn = {};
+let checkingIn = null;
+let slideIdx = 0;
+let todayClasses = timetableData.filter(c => c.day === 1); // 화요일
+let attendanceSelected = null;
+let practiceView = "home";
+let studySubTab = "list";
+let selectedRoom = null;
+let selectedDate = "2026-03-06";
+let selectedSlots = [];
+let reserveSuccess = false;
+let libQuery = "";
+let libCategoryFilter = "전체";
+let libLoanTab = "search";
+let libBookAction = null;
+let libSelectedBook = null;
+let mealSelected = null;
+
+const demoHour = 11;
+
+// ─── CLOCK ──────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const str = now.toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"});
+  ["timeStr","libTimeStr","mealTimeStr"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = str;
+  });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── HELPERS ────────────────────────────────────────────────────────────────
+function getClassStatus(cls) {
+  const dec = demoHour;
+  const start = cls.startHour, end = cls.startHour + cls.duration;
+  if (dec >= start && dec < end) return "active";
+  if (dec >= start - 0.5 && dec < start) return "soon";
+  if (dec >= end) return "done";
+  return "upcoming";
+}
+function isBooked(roomId, slot) { return !!bookings[roomId+"-"+selectedDate+"-"+slot]; }
+function isMySlot(roomId, slot) { return myBookings.some(b => b.roomId===roomId && b.date===selectedDate && b.slot===slot); }
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function goTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  const page = document.getElementById("tab-"+tab);
+  if (page) page.classList.add("active");
+  const btn = document.getElementById("nav-"+tab);
+  if (btn) btn.classList.add("active");
+
+  if (tab === "timetable") renderTimetable();
+  if (tab === "attendance") renderAttendance();
+  if (tab === "practice") { practiceView="home"; renderPractice(); }
+  if (tab === "portal") renderPortal();
+  if (tab === "study") { studySubTab="list"; renderStudy(); }
+
+  document.getElementById("mainContent").scrollTop = 0;
+}
+
+// ─── HOME ────────────────────────────────────────────────────────────────────
+function renderHome() {
+  // notices
+  const nl = document.getElementById("noticeList");
+  nl.innerHTML = notices.map(n => `
+    <div onclick='openNotice(${n.id})' style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:16px;padding:14px 16px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+          <span style="background:#6C63FF22;color:#6C63FF;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px">${n.category}</span>
+          ${n.isNew ? '<span style="background:#FF658422;color:#FF6584;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px">NEW</span>' : ''}
+        </div>
+        <div style="color:#333;font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${n.title}</div>
+        <div style="color:#CCC;font-size:11px;margin-top:3px">${n.date}</div>
+      </div>
+      <span style="color:#DDD;font-size:18px">›</span>
+    </div>`).join('');
+  renderSlide();
+}
+
+function renderSlide() {
+  const cls = todayClasses[slideIdx] || todayClasses[0];
+  const status = getClassStatus(cls);
+  const isActive = status === "active";
+  const isSoon = status === "soon";
+  const isDone = status === "done";
+  const canCheckIn = (isActive || isSoon) && !checkedIn[cls.id];
+  const accent = checkedIn[cls.id] ? "#43C6AC" : isDone ? "#DDDDEE" : cls.color;
+
+  const cardBg = checkedIn[cls.id] ? "rgba(67,198,172,0.07)" : isActive ? cls.color+"12" : isDone ? "#F8F8FC" : "#FAFAFC";
+  const cardBorder = "1px solid "+(checkedIn[cls.id]?"rgba(67,198,172,0.35)":isDone?"#EBEBF5":cls.color+"44");
+
+  let btnLabel = checkedIn[cls.id] ? "✓ 완료" : checkingIn===cls.id ? "인식 중…" : canCheckIn ? "출석체크" : isDone ? "수업종료" : "대기 중";
+  let btnColor = checkedIn[cls.id] ? "#43C6AC" : canCheckIn ? cls.color : "#CCC";
+
+  document.getElementById("slideCard").innerHTML = `
+    <div style="background:${cardBg};border:${cardBorder};border-left:3px solid ${accent};border-radius:16px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;opacity:${isDone&&!checkedIn[cls.id]?0.6:1};transition:all 0.35s">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">
+          <span style="color:${checkedIn[cls.id]?"#43C6AC":isDone?"#AAA":"#1a1a2e"};font-weight:700;font-size:14px">${cls.name}</span>
+          ${checkedIn[cls.id]?'<span>✅</span>':''}
+          ${isActive&&!checkedIn[cls.id]?`<span style="background:${cls.color}20;color:${cls.color};font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px">진행 중</span>`:''}
+          ${isSoon&&!checkedIn[cls.id]?'<span style="background:#FFF3E0;color:#F7971E;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px">곧 시작</span>':''}
+        </div>
+        <div style="color:#AAA;font-size:11px">${cls.startHour}:00–${cls.startHour+cls.duration}:00 · ${cls.room}</div>
+      </div>
+      <button onclick="handleCheckIn(${cls.id})" style="background:${checkedIn[cls.id]?"#E6FAF7":canCheckIn?cls.color+"18":"#F5F6FA"};border:1.5px solid ${checkedIn[cls.id]?"#43C6AC55":canCheckIn?cls.color+"55":"#E0E0EC"};border-radius:12px;padding:8px 13px;flex-shrink:0;margin-left:10px;color:${btnColor};font-size:11px;font-weight:700;cursor:${canCheckIn?"pointer":"default"};min-width:68px;text-align:center;transition:all 0.3s">${btnLabel}</button>
+    </div>`;
+
+  // dots
+  const dots = document.getElementById("slideDots");
+  dots.innerHTML = todayClasses.map((c,i) => `
+    <div onclick="setSlide(${i})" style="width:${i===slideIdx?18:6}px;height:6px;border-radius:3px;background:${i===slideIdx?(checkedIn[c.id]?"#43C6AC":c.color):"#DDD"};transition:all 0.3s;cursor:pointer"></div>`).join('');
+
+  // ring
+  const checked = todayClasses.filter(c=>checkedIn[c.id]).length;
+  const total = todayClasses.length;
+  const circ = 2*Math.PI*16;
+  document.getElementById("attendCircle").setAttribute("stroke-dasharray", `${circ*checked/total} ${circ}`);
+  document.getElementById("attendCircleText").textContent = checked+"/"+total;
+  document.getElementById("attendSummary").textContent = checked+" / "+total+" 완료";
+}
+
+function handleCheckIn(id) {
+  if (checkedIn[id] || checkingIn) return;
+  const cls = todayClasses.find(c=>c.id===id);
+  const status = getClassStatus(cls);
+  if (status!=="active" && status!=="soon") return;
+  checkingIn = id;
+  renderSlide();
+  setTimeout(()=>{ checkedIn[id]=true; checkingIn=null; renderSlide(); }, 1800);
+}
+function setSlide(i) { slideIdx=i; renderSlide(); }
+function slidePrev() { slideIdx=(slideIdx-1+todayClasses.length)%todayClasses.length; renderSlide(); }
+function slideNext() { slideIdx=(slideIdx+1)%todayClasses.length; renderSlide(); }
+
+// ─── TIMETABLE ───────────────────────────────────────────────────────────────
+function renderTimetable() {
+  const days = ["월","화","수","목","금"];
+  const hours = [9,10,11,12,13,14,15,16,17,18];
+  const cellH = 50;
+  let html = `<div style="display:flex;margin-left:32px;margin-bottom:4px">
+    ${days.map(d=>`<div style="flex:1;text-align:center;color:#AAA;font-size:13px;font-weight:600;padding:4px 0">${d}</div>`).join('')}
+  </div>
+  <div style="display:flex">
+    <div style="width:32px">${hours.map(h=>`<div style="height:${cellH}px;display:flex;align-items:flex-start;padding-top:5px;color:#CCC;font-size:9px">${h}</div>`).join('')}</div>
+    <div style="flex:1;display:flex">
+      ${days.map((d,di)=>`
+      <div style="flex:1;position:relative">
+        ${hours.map(h=>`<div style="height:${cellH}px;border-top:1px solid #EAEAF5;${di>0?"border-left:1px solid #EAEAF5":""}"></div>`).join('')}
+        ${timetableData.filter(c=>c.day===di).map(cls=>`
+        <div style="position:absolute;top:${(cls.startHour-9)*cellH+2}px;height:${cls.duration*cellH-4}px;left:2px;right:2px;background:${cls.color}20;border:1px solid ${cls.color}55;border-radius:10px;padding:5px 6px;overflow:hidden">
+          <div style="color:${cls.color};font-weight:700;font-size:10px;line-height:1.3">${cls.name}</div>
+          <div style="color:#CCC;font-size:8px;margin-top:2px">${cls.room}</div>
+        </div>`).join('')}
+      </div>`).join('')}
+    </div>
+  </div>`;
+  document.getElementById("timetableGrid").innerHTML = html;
+
+  const unique = [...new Map(timetableData.map(c=>[c.name,c])).values()];
+  document.getElementById("courseList").innerHTML = unique.map(cls=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F4F4FC">
+      <div style="width:8px;height:8px;border-radius:2px;background:${cls.color};flex-shrink:0"></div>
+      <div style="flex:1;color:#2a2a3e;font-size:13px;font-weight:600">${cls.name}</div>
+      <div style="color:#BBB;font-size:12px">${cls.prof} 교수</div>
+    </div>`).join('');
+}
+
+// ─── ATTENDANCE ──────────────────────────────────────────────────────────────
+function renderAttendance() {
+  const el = document.getElementById("attendanceContent");
+  if (attendanceSelected !== null) {
+    const data = attendanceData[attendanceSelected];
+    const rate = Math.round(data.attended/data.total*100);
+    const cls = timetableData.find(c=>c.id===attendanceSelected);
+    const sColor = {"출석":"#43C6AC","지각":"#F7971E","결석":"#FF6584"};
+    const circ = 2*Math.PI*58;
+    el.innerHTML = `
+      <button onclick="attendanceSelected=null;renderAttendance()" style="background:none;border:none;color:#AAA;font-size:13px;cursor:pointer;padding:0;margin-bottom:16px">← 목록으로</button>
+      <div style="color:#1a1a2e;font-size:20px;font-weight:900;margin-bottom:2px">${data.name}</div>
+      <div style="color:#BBB;font-size:12px;margin-bottom:24px">${cls?.prof} 교수 · ${cls?.room}</div>
+      <div style="display:flex;justify-content:center;margin:0 0 28px">
+        <div style="position:relative;width:140px;height:140px">
+          <svg width="140" height="140" style="transform:rotate(-90deg)">
+            <circle cx="70" cy="70" r="58" fill="none" stroke="#EEEEF8" stroke-width="12"/>
+            <circle cx="70" cy="70" r="58" fill="none" stroke="${cls?.color||"#6C63FF"}" stroke-width="12" stroke-dasharray="${circ*rate/100} ${circ}" stroke-linecap="round"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <div style="color:#1a1a2e;font-size:30px;font-weight:900">${rate}%</div>
+            <div style="color:#AAA;font-size:11px">출석률</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:24px">
+        ${[
+          {label:"총 강의",value:data.total,color:"#888"},
+          {label:"출석",value:data.records.filter(r=>r.status==="출석").length,color:"#43C6AC"},
+          {label:"지각",value:data.records.filter(r=>r.status==="지각").length,color:"#F7971E"},
+          {label:"결석",value:data.records.filter(r=>r.status==="결석").length,color:"#FF6584"},
+        ].map(s=>`<div style="flex:1;text-align:center;background:#FAFAFC;border-radius:14px;padding:12px 0"><div style="color:${s.color};font-size:20px;font-weight:900">${s.value}</div><div style="color:#CCC;font-size:10px;margin-top:2px">${s.label}</div></div>`).join('')}
+      </div>
+      ${rate<75?`<div style="background:#FF658415;border:1px solid #FF658440;border-radius:14px;padding:14px 16px;margin-bottom:20px"><div style="color:#FF6584;font-weight:700;font-size:13px;margin-bottom:4px">⚠️ 출석 경고</div><div style="color:#999;font-size:12px">출석률 75% 미만 시 결시 처리될 수 있습니다.</div></div>`:''}
+      <div style="color:#CCC;font-size:11px;margin-bottom:10px">출결 기록</div>
+      ${data.records.map(r=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #F4F4FC">
+        <span style="color:#777;font-size:13px">${r.date}</span>
+        <span style="background:${sColor[r.status]}20;color:${sColor[r.status]};padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700">${r.status}</span>
+      </div>`).join('')}`;
+    return;
+  }
+
+  const entries = Object.values(attendanceData);
+  const avg = Math.round(entries.reduce((s,d)=>s+d.attended/d.total*100,0)/entries.length);
+  const avgCirc = 2*Math.PI*26;
+
+  el.innerHTML = `
+    <div style="color:#AAA;font-size:12px">2026학년도 1학기</div>
+    <div style="color:#1a1a2e;font-size:22px;font-weight:900;letter-spacing:-0.5px;margin-bottom:16px">출석 현황</div>
+    <div style="background:linear-gradient(135deg,rgba(67,198,172,0.12),rgba(67,198,172,0.06));border:1px solid rgba(67,198,172,0.25);border-radius:20px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="color:#AAA;font-size:11px;margin-bottom:4px">전체 평균 출석률</div>
+        <div style="color:#1a1a2e;font-size:28px;font-weight:900;line-height:1">${avg}<span style="font-size:16px;color:#888;font-weight:400">%</span></div>
+        <div style="color:${avg>=75?"#43C6AC":"#FF6584"};font-size:11px;margin-top:4px;font-weight:700">${avg>=75?"✓ 출석 기준 충족":"⚠️ 출석 기준 미달"}</div>
+      </div>
+      <div style="position:relative;width:64px;height:64px">
+        <svg width="64" height="64" style="transform:rotate(-90deg)">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#EAEAF8" stroke-width="6"/>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#43C6AC" stroke-width="6" stroke-dasharray="${avgCirc*avg/100} ${avgCirc}" stroke-linecap="round"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#43C6AC;font-size:12px;font-weight:800">${avg}%</div>
+      </div>
+    </div>
+    ${Object.entries(attendanceData).map(([id,data])=>{
+      const rate=Math.round(data.attended/data.total*100);
+      const cls=timetableData.find(c=>c.id===Number(id));
+      return `<div onclick="attendanceSelected=${id};renderAttendance()" style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:18px;padding:16px 18px;margin-bottom:10px;cursor:pointer">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div><div style="color:#1a1a2e;font-weight:700;font-size:15px">${data.name}</div><div style="color:#BBB;font-size:11px;margin-top:2px">${data.attended}/${data.total} 출석</div></div>
+          <span style="background:${rate>=75?"#43C6AC18":"#FF658418"};color:${rate>=75?"#43C6AC":"#FF6584"};padding:6px 14px;border-radius:20px;font-size:14px;font-weight:900">${rate}%</span>
+        </div>
+        <div style="background:#F5F6FA;border-radius:6px;height:5px">
+          <div style="height:100%;border-radius:6px;width:${rate}%;background:${cls?`linear-gradient(90deg,${cls.color}88,${cls.color})`:"#6C63FF"}"></div>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+// ─── PRACTICE ────────────────────────────────────────────────────────────────
+function renderPractice() {
+  const el = document.getElementById("practiceContent");
+  const pct = Math.round(myPractice.currentWeek/myPractice.totalWeeks*100);
+
+  if (practiceView === "detail") {
+    el.innerHTML = `
+      <button onclick="practiceView='home';renderPractice()" style="background:none;border:none;color:#AAA;font-size:13px;cursor:pointer;padding:0;margin-bottom:20px">← 현장실습</button>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px">
+        <div style="width:54px;height:54px;background:#FF658418;border:1.5px solid #FF658440;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">🏥</div>
+        <div><div style="color:#1a1a2e;font-size:18px;font-weight:800">${myPractice.hospital}</div><div style="color:#AAA;font-size:12px;margin-top:2px">${myPractice.hospitalEng}</div></div>
+      </div>
+      ${[
+        {title:"기본 정보",rows:[{icon:"📍",label:"주소",value:myPractice.address},{icon:"📞",label:"대표번호",value:myPractice.phone},{icon:"⏰",label:"실습 시간",value:myPractice.startTime+" – "+myPractice.endTime},{icon:"🎓",label:"지도교수",value:myPractice.supervisor}]},
+        {title:"교통 안내",rows:[{icon:"🚌",label:"버스",value:myPractice.bus},{icon:"🚇",label:"도보",value:myPractice.subway}]},
+      ].map(section=>`
+        <div style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:18px;overflow:hidden;margin-bottom:14px">
+          <div style="padding:12px 18px;border-bottom:1px solid #F0F0F8;color:#AAA;font-size:11px;font-weight:700;letter-spacing:1px">${section.title}</div>
+          ${section.rows.map((r,i,a)=>`
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 18px;${i<a.length-1?"border-bottom:1px solid #F4F4FC":""}">
+            <span style="font-size:16px;flex-shrink:0;margin-top:1px">${r.icon}</span>
+            <div><div style="color:#BBB;font-size:11px;margin-bottom:3px">${r.label}</div><div style="color:#333;font-size:13px">${r.value}</div></div>
+          </div>`).join('')}
+        </div>`).join('')}
+      <div style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:18px;overflow:hidden">
+        <div style="padding:12px 18px;border-bottom:1px solid #F0F0F8;color:#AAA;font-size:11px;font-weight:700;letter-spacing:1px">실습 안내 메모</div>
+        <div style="padding:16px 18px">${myPractice.memo.split('\n').map(line=>`<div style="color:#555;font-size:13px;line-height:1.8">• ${line}</div>`).join('')}</div>
+      </div>`;
+    return;
+  }
+
+  if (practiceView === "schedule") {
+    el.innerHTML = `
+      <button onclick="practiceView='home';renderPractice()" style="background:none;border:none;color:#AAA;font-size:13px;cursor:pointer;padding:0;margin-bottom:20px">← 현장실습</button>
+      <div style="color:#1a1a2e;font-size:20px;font-weight:900;margin-bottom:4px">실습 배정 일정</div>
+      <div style="color:#BBB;font-size:12px;margin-bottom:24px">2026-1학기 · 총 ${myPractice.totalWeeks}주</div>
+      ${allPracticeSchedule.map(s=>{
+        const cur=s.status==="진행중";
+        return `<div style="background:${cur?"rgba(67,198,172,0.07)":"rgba(255,255,255,0.04)"};border:${cur?"1.5px solid rgba(67,198,172,0.3)":"1px solid rgba(255,255,255,0.08)"};border-left:3px solid ${practiceStatusColor[s.status]};border-radius:18px;padding:16px 20px;margin-bottom:12px">
+          <div style="margin-bottom:10px"><span style="background:${practiceStatusColor[s.status]}20;color:${practiceStatusColor[s.status]};font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px">${s.week}${cur?" · 진행중":""}</span></div>
+          <div style="color:#1a1a2e;font-weight:700;font-size:15px;margin-bottom:4px">${s.hospital}</div>
+          <div style="color:${practiceStatusColor[s.status]};font-size:13px;font-weight:600;margin-bottom:6px">${s.dept}</div>
+          <div style="color:#AAA;font-size:12px">📅 ${s.period}</div>
+        </div>`;}).join('')}`;
+    return;
+  }
+
+  // home view
+  el.innerHTML = `
+    <div style="color:#AAA;font-size:12px">2026-1학기</div>
+    <div style="color:#1a1a2e;font-size:22px;font-weight:900;letter-spacing:-0.5px;margin-bottom:20px">현장실습</div>
+    <div style="background:linear-gradient(135deg,rgba(255,101,132,0.13),rgba(161,140,209,0.07));border:1.5px solid rgba(255,101,132,0.28);border-radius:24px;padding:20px 22px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <span style="background:#43C6AC20;color:#43C6AC;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px">📍 현재 실습 중</span>
+        <span style="color:#CCC;font-size:11px">${myPractice.currentWeek}/${myPractice.totalWeeks}주차</span>
+      </div>
+      <div style="color:#1a1a2e;font-size:20px;font-weight:900;margin:12px 0 4px">${myPractice.hospital}</div>
+      <div style="color:#FF6584;font-size:14px;font-weight:700;margin-bottom:14px">${myPractice.department}</div>
+      ${[{icon:"📅",value:myPractice.period},{icon:"⏰",value:myPractice.startTime+" – "+myPractice.endTime},{icon:"🎓",value:myPractice.supervisor}].map(r=>`
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="font-size:14px">${r.icon}</span><span style="color:#555;font-size:13px">${r.value}</span></div>`).join('')}
+      <div style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="color:#BBB;font-size:11px">실습 진행률</span>
+          <span style="color:#FF6584;font-weight:700;font-size:12px">${pct}%</span>
+        </div>
+        <div style="background:#F2F2FA;border-radius:6px;height:7px">
+          <div style="height:100%;border-radius:6px;width:${pct}%;background:linear-gradient(90deg,#FF658488,#FF6584)"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div onclick="practiceView='detail';renderPractice()" style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:18px;padding:18px 20px;display:flex;align-items:center;gap:16px;cursor:pointer">
+        <div style="width:48px;height:48px;background:#FF658418;border:1px solid #FF658435;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">🏥</div>
+        <div style="flex:1"><div style="color:#1a1a2e;font-weight:700;font-size:15px">병원 상세 정보</div><div style="color:#AAA;font-size:12px;margin-top:3px">주소 · 전화 · 교통 · 안내 메모</div></div>
+        <span style="color:#CCC;font-size:20px">›</span>
+      </div>
+      <div onclick="practiceView='schedule';renderPractice()" style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:18px;padding:18px 20px;display:flex;align-items:center;gap:16px;cursor:pointer">
+        <div style="width:48px;height:48px;background:#6C63FF18;border:1px solid #6C63FF35;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">📋</div>
+        <div style="flex:1"><div style="color:#1a1a2e;font-weight:700;font-size:15px">실습 배정 일정</div><div style="color:#AAA;font-size:12px;margin-top:3px">전체 병원 · 부서 배정 확인</div></div>
+        <span style="color:#CCC;font-size:20px">›</span>
+      </div>
+    </div>
+    <div style="margin-top:22px">
+      <div style="color:#BBB;font-size:12px;margin-bottom:12px">다음 배정지</div>
+      ${allPracticeSchedule.filter(s=>s.status==="예정").slice(0,1).map(s=>`
+      <div style="background:rgba(108,99,255,0.07);border:1px solid rgba(108,99,255,0.2);border-left:3px solid #6C63FF;border-radius:16px;padding:14px 18px">
+        <div style="color:#1a1a2e;font-weight:700;font-size:14px;margin-bottom:3px">${s.hospital}</div>
+        <div style="color:#A18CD1;font-size:13px;font-weight:600;margin-bottom:6px">${s.dept}</div>
+        <div style="color:#BBB;font-size:12px">📅 ${s.period} · ${s.week}</div>
+      </div>`).join('')}
+    </div>`;
+}
+
+// ─── PORTAL ──────────────────────────────────────────────────────────────────
+function renderPortal() {
+  document.getElementById("portalGrid").innerHTML = tisMenus.map(item=>`
+    <div onclick='${item.id==="lms"?"openCosmos()":("openTisModal(\""+item.id+"\")")}' style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:18px;padding:18px 16px;cursor:pointer;position:relative">
+      ${item.badge>0?`<div style="position:absolute;top:12px;right:12px;background:#FF6584;color:white;width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800">${item.badge}</div>`:''}
+      <div style="width:44px;height:44px;background:${item.color}18;border:1px solid ${item.color}30;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px">${item.icon}</div>
+      <div style="color:#1a1a2e;font-weight:700;font-size:13px">${item.label}</div>
+      <div style="color:${item.color};font-size:11px;margin-top:3px">${item.preview.value}</div>
+    </div>`).join('');
+}
+
+function openTisModal(id) {
+  const item = tisMenus.find(m=>m.id===id);
+  document.getElementById("tisIcon").style.background = item.color+"22";
+  document.getElementById("tisIcon").style.border = "1.5px solid "+item.color+"44";
+  document.getElementById("tisIcon").textContent = item.icon;
+  document.getElementById("tisLabel").textContent = item.label;
+  document.getElementById("tisDesc").textContent = item.desc;
+  document.getElementById("tisPreviewLabel").textContent = item.preview.label;
+  document.getElementById("tisPreviewValue").style.color = item.color;
+  document.getElementById("tisPreviewValue").textContent = item.preview.value;
+  document.getElementById("tisDetail").textContent = item.detail;
+  document.getElementById("tisOpenBtn").style.background = "linear-gradient(135deg,"+item.color+","+item.color+"bb)";
+  document.getElementById("tisModal").classList.remove("hidden");
+}
+function closeTisModal() { document.getElementById("tisModal").classList.add("hidden"); }
+
+// ─── STUDY ROOM ──────────────────────────────────────────────────────────────
+function selectRoom(id) { selectedRoom=studyRooms.find(r=>r.id===id); studySubTab="reserve"; selectedSlots=[]; renderStudy(); }
+function renderStudy() {
+  const el = document.getElementById("studyContent");
+
+  if (studySubTab === "reserve" && selectedRoom) {
+    const dateOptions = Array.from({length:7},(_,i)=>{
+      const d=new Date("2026-03-06"); d.setDate(d.getDate()+i); return d.toISOString().slice(0,10);
+    });
+    const fmtDate = d => new Date(d).toLocaleDateString("ko-KR",{month:"short",day:"numeric",weekday:"short"});
+    el.innerHTML = `
+      <button onclick="studySubTab='list';selectedSlots=[];renderStudy()" style="background:none;border:none;color:#AAA;font-size:13px;cursor:pointer;padding:0;margin-bottom:16px">← 목록으로</button>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <div style="width:48px;height:48px;background:${selectedRoom.color}22;border:1.5px solid ${selectedRoom.color}44;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px">📖</div>
+        <div><div style="color:#1a1a2e;font-size:18px;font-weight:800">${selectedRoom.name}</div><div style="color:#AAA;font-size:12px">${selectedRoom.building} · 최대 ${selectedRoom.capacity}인</div></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px">
+        ${selectedRoom.amenities.map(a=>`<span style="background:${selectedRoom.color}18;color:${selectedRoom.color};font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px">${a}</span>`).join('')}
+      </div>
+      <div class="hscroll" style="display:flex;gap:8px;margin-bottom:20px">
+        ${dateOptions.map(d=>`<button onclick="selectedDate='${d}';selectedSlots=[];renderStudy()" style="background:${selectedDate===d?selectedRoom.color:"#F5F6FA"};border:${selectedDate===d?"none":"1.5px solid #E0E0EC"};border-radius:14px;padding:8px 14px;color:${selectedDate===d?"white":"#666"};font-size:12px;font-weight:${selectedDate===d?700:400};cursor:pointer;white-space:nowrap;flex-shrink:0">${fmtDate(d)}</button>`).join('')}
+      </div>
+      <div style="margin-bottom:8px;color:#AAA;font-size:12px">시간 선택 (중복 선택 가능)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px">
+        ${timeSlots.map(slot=>{
+          const booked=isBooked(selectedRoom.id,slot);
+          const mine=isMySlot(selectedRoom.id,slot);
+          const sel=selectedSlots.includes(slot);
+          return `<button onclick="toggleStudySlot('${slot}')" style="background:${mine?"#E6FAF7":sel?selectedRoom.color+"18":booked?"#F8F8FC":"#fff"};border:${mine?"1.5px solid #43C6AC55":sel?"1.5px solid "+selectedRoom.color:booked?"1px solid #F0F0F8":"1.5px solid #E0E0EC"};border-radius:12px;padding:10px 0;color:${mine?"#43C6AC":sel?selectedRoom.color:booked?"#CCC":"#444"};font-size:12px;font-weight:${sel||mine?700:400};cursor:${booked&&!mine?"not-allowed":"pointer"};text-align:center">
+            ${slot}${mine?'<div style="font-size:9px;margin-top:2px">내예약</div>':''}${booked&&!mine?'<div style="font-size:9px;margin-top:2px;color:#CCC">예약됨</div>':''}
+          </button>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;gap:14px;margin-bottom:20px">
+        ${[{color:"#444",label:"예약 가능"},{color:"#CCC",label:"예약 불가"},{color:"#43C6AC",label:"내 예약"}].map(l=>`
+        <div style="display:flex;align-items:center;gap:5px"><div style="width:8px;height:8px;border-radius:2px;background:${l.color}"></div><span style="color:#BBB;font-size:11px">${l.label}</span></div>`).join('')}
+      </div>
+      <div id="reserveBtn"></div>
+      <button onclick="goTab('home')" style="width:100%;margin-top:10px;padding:14px;background:#F5F6FA;border:1px solid #E8E8F0;border-radius:14px;color:#666;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:18px">‹</span> 홈으로 돌아가기</button>`;
+    renderReserveBtn();
+    return;
+  }
+
+  if (studySubTab === "mybook") {
+    const sorted = [...myBookings].sort((a,b)=>a.date.localeCompare(b.date)||a.slot.localeCompare(b.slot));
+    el.innerHTML = `
+      <div style="color:#AAA;font-size:12px">스터디룸</div>
+      <div style="color:#1a1a2e;font-size:22px;font-weight:900;margin-bottom:6px">내 예약 현황</div>
+      <div style="display:flex;gap:8px;margin-bottom:24px">
+        <button onclick="studySubTab='list';renderStudy()" style="background:#F5F6FA;border:none;border-radius:20px;padding:6px 16px;color:#AAA;font-size:12px;cursor:pointer">룸 목록</button>
+        <button style="background:#6C63FF;border:none;border-radius:20px;padding:6px 16px;color:white;font-size:12px;font-weight:700;cursor:pointer">내 예약</button>
+      </div>
+      ${sorted.length===0?`<div style="text-align:center;padding:60px 0;color:#CCC"><div style="font-size:40px;margin-bottom:12px">📭</div><div style="font-size:14px">예약한 스터디룸이 없어요</div></div>`:sorted.map((b,i)=>{
+        const room=studyRooms.find(r=>r.id===b.roomId);
+        return `<div style="background:#FAFAFC;border:1px solid ${room.color}33;border-left:3px solid ${room.color};border-radius:16px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+          <div><div style="color:#1a1a2e;font-weight:700;font-size:14px">${b.roomName}</div><div style="color:#AAA;font-size:12px;margin-top:3px">${b.building}</div><div style="color:${room.color};font-size:12px;margin-top:3px">${b.date} · ${b.slot}</div></div>
+          <button onclick="cancelBooking(${i})" style="background:#FF658420;border:1px solid #FF658455;border-radius:12px;padding:7px 13px;color:#FF6584;font-size:11px;font-weight:700;cursor:pointer">취소</button>
+        </div>`;}).join('')}
+      <button onclick="goTab('home')" style="width:100%;margin-top:10px;padding:14px;background:#F5F6FA;border:1px solid #E8E8F0;border-radius:14px;color:#666;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:18px">‹</span> 홈으로 돌아가기</button>`;
+    return;
+  }
+
+  // list
+  el.innerHTML = `
+    <div style="color:#AAA;font-size:12px">광주보건대학교</div>
+    <div style="color:#1a1a2e;font-size:22px;font-weight:900;margin-bottom:6px">스터디룸 예약</div>
+    <div style="display:flex;gap:8px;margin-bottom:22px">
+      <button style="background:#6C63FF;border:none;border-radius:20px;padding:6px 16px;color:white;font-size:12px;font-weight:700;cursor:pointer">룸 목록</button>
+      <button onclick="studySubTab='mybook';renderStudy()" style="background:#F5F6FA;border:none;border-radius:20px;padding:6px 16px;color:#AAA;font-size:12px;cursor:pointer">내 예약${myBookings.length>0?" ("+myBookings.length+")":""}</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      ${studyRooms.map(room=>{
+        const bookedCnt=timeSlots.filter(s=>isBooked(room.id,s)).length;
+        const avail=timeSlots.length-bookedCnt;
+        return `<div onclick="selectRoom(${room.id})" style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:20px;padding:18px 20px;cursor:pointer">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+            <div style="display:flex;gap:12px;align-items:center">
+              <div style="width:44px;height:44px;background:${room.color}20;border:1.5px solid ${room.color}40;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px">📖</div>
+              <div><div style="color:#1a1a2e;font-weight:700;font-size:15px">${room.name}</div><div style="color:#AAA;font-size:12px;margin-top:2px">${room.building}</div></div>
+            </div>
+            <span style="background:${avail>0?"#43C6AC18":"#FF658418"};color:${avail>0?"#43C6AC":"#FF6584"};font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px">${avail>0?avail+"슬롯 가능":"예약 마감"}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+            <span style="background:#F5F6FA;color:#888;font-size:11px;padding:3px 10px;border-radius:20px">👥 최대 ${room.capacity}인</span>
+            ${room.amenities.map(a=>`<span style="background:${room.color}15;color:${room.color};font-size:11px;padding:3px 10px;border-radius:20px">${a}</span>`).join('')}
+          </div>
+          <div style="display:flex;gap:3px">${timeSlots.map(slot=>`<div style="flex:1;height:6px;border-radius:3px;background:${isBooked(room.id,slot)?(isMySlot(room.id,slot)?"#43C6AC":"rgba(255,255,255,0.15)"):room.color+"88"}"></div>`).join('')}</div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span style="color:#CCC;font-size:9px">09:00</span>
+            <span style="color:#CCC;font-size:9px">20:00</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <button onclick="goTab('home')" style="width:100%;margin-top:10px;padding:14px;background:#F5F6FA;border:1px solid #E8E8F0;border-radius:14px;color:#666;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:18px">‹</span> 홈으로 돌아가기</button>`;
+
+  // Fix room click handlers
+  document.querySelectorAll("#studyContent [onclick*=selectStudyRoom]").forEach((el,i)=>{
+    el.onclick = ()=>{ selectedRoom=studyRooms[i]; studySubTab='reserve'; selectedSlots=[]; renderStudy(); };
+  });
+}
+
+function renderReserveBtn() {
+  const el = document.getElementById("reserveBtn");
+  if (!el) return;
+  if (reserveSuccess) {
+    el.innerHTML = `<div style="background:#43C6AC22;border:1.5px solid #43C6AC55;border-radius:16px;padding:18px;text-align:center"><div style="font-size:28px;margin-bottom:6px">✅</div><div style="color:#43C6AC;font-weight:800;font-size:16px">예약 완료!</div></div>`;
+  } else {
+    el.innerHTML = `<button onclick="handleReserve()" ${selectedSlots.length===0?"disabled":""} style="width:100%;padding:16px;background:${selectedSlots.length>0?"linear-gradient(135deg,"+selectedRoom.color+","+selectedRoom.color+"bb)":"#F0F0F8"};border:none;border-radius:16px;color:${selectedSlots.length>0?"white":"#BBB"};font-weight:800;font-size:15px;cursor:${selectedSlots.length>0?"pointer":"not-allowed"};transition:all 0.2s">${selectedSlots.length>0?selectedSlots.length+"개 시간 예약하기":"시간을 선택해주세요"}</button>`;
+  }
+}
+function toggleStudySlot(slot) {
+  if (isBooked(selectedRoom.id,slot)&&!isMySlot(selectedRoom.id,slot)) return;
+  if (selectedSlots.includes(slot)) selectedSlots=selectedSlots.filter(s=>s!==slot);
+  else { selectedSlots=[...selectedSlots,slot].sort(); }
+  renderStudy();
+}
+function handleReserve() {
+  if (selectedSlots.length===0) return;
+  selectedSlots.forEach(slot=>{
+    const key=selectedRoom.id+"-"+selectedDate+"-"+slot;
+    bookings[key]={name:"내 예약",isMe:true};
+    myBookings.push({roomId:selectedRoom.id,roomName:selectedRoom.name,building:selectedRoom.building,date:selectedDate,slot});
+  });
+  selectedSlots=[];
+  reserveSuccess=true;
+  renderStudy();
+  setTimeout(()=>{ reserveSuccess=false; studySubTab="mybook"; renderStudy(); }, 1800);
+}
+function cancelBooking(i) {
+  const sorted=[...myBookings].sort((a,b)=>a.date.localeCompare(b.date)||a.slot.localeCompare(b.slot));
+  const b=sorted[i];
+  const key=b.roomId+"-"+b.date+"-"+b.slot;
+  delete bookings[key];
+  myBookings=myBookings.filter(x=>!(x.roomId===b.roomId&&x.date===b.date&&x.slot===b.slot));
+  renderStudy();
+}
+
+// ─── LIBRARY ─────────────────────────────────────────────────────────────────
+function openLibrary() {
+  document.getElementById("libraryOverlay").classList.remove("hidden");
+  renderLibrary();
+}
+function closeLibrary() { document.getElementById("libraryOverlay").classList.add("hidden"); }
+function renderLibrary() {
+  const el = document.getElementById("libraryContent");
+  if (libSelectedBook) {
+    const b = libSelectedBook;
+
+    // 대출 완료 화면
+    if (libBookAction === "loaned") {
+      el.innerHTML = `
+        <div style="padding:20px 22px">
+          <button onclick="libBookAction=null;libSelectedBook=null;libLoanTab='loans';renderLibrary()" style="background:none;border:none;color:#AAA;font-size:13px;cursor:pointer;padding:0;margin-bottom:32px">← 대출현황 보기</button>
+          <div style="text-align:center;padding:20px 0 32px">
+            <div style="width:80px;height:80px;background:linear-gradient(135deg,#E6FAF7,#B2F0E8);border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 20px">✅</div>
+            <div style="color:#1a1a2e;font-size:20px;font-weight:900;margin-bottom:8px">대출 신청 완료!</div>
+            <div style="color:#AAA;font-size:13px;line-height:1.7">도서관에서 도서를 수령해 주세요.<br>반납 기한은 대출일로부터 <span style="color:#43C6AC;font-weight:700">14일</span>입니다.</div>
+          </div>
+          <div style="background:#F5F6FA;border:1.5px solid #EBEBF5;border-radius:18px;padding:18px 20px;margin-bottom:24px">
+            <div style="display:flex;gap:14px;align-items:center">
+              <div style="width:52px;height:70px;background:linear-gradient(145deg,#6C63FF22,#A18CD122);border:1.5px solid #6C63FF44;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">${b.cover}</div>
+              <div>
+                <div style="color:#1a1a2e;font-weight:800;font-size:14px;line-height:1.4;margin-bottom:4px">${b.title}</div>
+                <div style="color:#999;font-size:12px">${b.author}</div>
+                <div style="margin-top:8px;display:flex;gap:8px">
+                  <span style="background:#F0EFFE;color:#6C63FF;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px">대출 중</span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid #F0F0F8;display:flex;justify-content:space-between">
+              <span style="color:#AAA;font-size:12px">반납 기한</span>
+              <span style="color:#6C63FF;font-weight:700;font-size:13px">${(()=>{const d=new Date();d.setDate(d.getDate()+14);return d.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})})()}</span>
+            </div>
+          </div>
+          <div style="background:#E6FAF7;border:1px solid #43C6AC44;border-radius:14px;padding:14px 16px;margin-bottom:20px;display:flex;gap:10px;align-items:flex-start">
+            <span style="font-size:16px;flex-shrink:0">📍</span>
+            <div style="color:#555;font-size:12px;line-height:1.7"><span style="font-weight:700;color:#43C6AC">수령 장소</span><br>${b.location}</div>
+          </div>
+          <button onclick="libBookAction=null;libSelectedBook=null;libLoanTab='loans';renderLibrary()" style="width:100%;padding:15px;background:linear-gradient(135deg,#6C63FF,#A18CD1);border:none;border-radius:16px;color:white;font-weight:800;font-size:15px;cursor:pointer">대출현황 확인하기 →</button>
+        </div>`;
+      return;
+    }
+
+    // 예약 완료 화면
+    if (libBookAction === "reserved") {
+      el.innerHTML = `
+        <div style="padding:20px 22px">
+          <button onclick="libBookAction=null;libSelectedBook=null;renderLibrary()" style="background:none;border:none;color:#AAA;font-size:13px;cursor:pointer;padding:0;margin-bottom:32px">← 검색으로</button>
+          <div style="text-align:center;padding:20px 0 32px">
+            <div style="width:80px;height:80px;background:linear-gradient(135deg,#FFF0F3,#FFD6DF);border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 20px">🔔</div>
+            <div style="color:#1a1a2e;font-size:20px;font-weight:900;margin-bottom:8px">예약 신청 완료!</div>
+            <div style="color:#AAA;font-size:13px;line-height:1.7">반납되면 알림을 보내드릴게요.<br>알림 수신 후 <span style="color:#FF6584;font-weight:700">3일 이내</span>에 수령해 주세요.</div>
+          </div>
+          <div style="background:#F5F6FA;border:1.5px solid #EBEBF5;border-radius:18px;padding:18px 20px;margin-bottom:24px">
+            <div style="display:flex;gap:14px;align-items:center">
+              <div style="width:52px;height:70px;background:#F5F5FA;border:1.5px solid #EBEBF5;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">${b.cover}</div>
+              <div>
+                <div style="color:#1a1a2e;font-weight:800;font-size:14px;line-height:1.4;margin-bottom:4px">${b.title}</div>
+                <div style="color:#999;font-size:12px">${b.author}</div>
+                <div style="margin-top:8px">
+                  <span style="background:#FFF0F3;color:#FF6584;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px">예약 대기 중</span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid #F0F0F8;display:flex;justify-content:space-between">
+              <span style="color:#AAA;font-size:12px">예약 순번</span>
+              <span style="color:#FF6584;font-weight:700;font-size:13px">1번째</span>
+            </div>
+          </div>
+          <div style="background:#FFF5F0;border:1px solid #F7971E44;border-radius:14px;padding:14px 16px;margin-bottom:20px;display:flex;gap:10px;align-items:flex-start">
+            <span style="font-size:16px;flex-shrink:0">ℹ️</span>
+            <div style="color:#555;font-size:12px;line-height:1.7">반납 예정일 확인 후 알림이 발송됩니다.<br>예약은 <span style="font-weight:700;color:#F7971E">마이페이지 → 예약현황</span>에서 취소할 수 있어요.</div>
+          </div>
+          <button onclick="libBookAction=null;libSelectedBook=null;renderLibrary()" style="width:100%;padding:15px;background:#F5F6FA;border:1.5px solid #E0E0EC;border-radius:16px;color:#666;font-weight:700;font-size:15px;cursor:pointer">검색으로 돌아가기</button>
+        </div>`;
+      return;
+    }
+
+    // 기본 상세 화면
+    el.innerHTML = `
+      <div style="padding:20px 22px">
+        <button onclick="libSelectedBook=null;renderLibrary()" style="background:none;border:none;color:#AAA;font-size:13px;cursor:pointer;padding:0;margin-bottom:20px">← 검색으로</button>
+        <div style="display:flex;gap:18px;margin-bottom:24px;align-items:flex-start">
+          <div style="width:80px;height:110px;background:${b.available?"linear-gradient(145deg,#6C63FF22,#A18CD122)":"#F5F5FA"};border:1.5px solid ${b.available?"#6C63FF44":"#EBEBF5"};border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:36px;flex-shrink:0">${b.cover}</div>
+          <div style="flex:1">
+            <div style="color:#1a1a2e;font-weight:800;font-size:16px;line-height:1.4;margin-bottom:6px">${b.title}</div>
+            <div style="color:#999;font-size:13px">${b.author}</div>
+            <div style="color:#BBB;font-size:12px;margin-top:3px">${b.publisher} · ${b.year}</div>
+            <div style="margin-top:10px"><span style="background:${b.available?"#E6FAF7":"#FFF0F3"};color:${b.available?"#43C6AC":"#FF6584"};font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px">${b.available?"✓ 대출 가능":"✗ 대출 중"}</span></div>
+          </div>
+        </div>
+        ${[{label:"분류",value:b.category},{label:"위치",value:b.location},{label:"출판연도",value:b.year+"년"}].map(r=>`
+        <div style="display:flex;padding:12px 0;border-bottom:1px solid #F0F0F8">
+          <span style="color:#BBB;font-size:13px;width:80px;flex-shrink:0">${r.label}</span>
+          <span style="color:#444;font-size:13px">${r.value}</span>
+        </div>`).join('')}
+        <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px">
+          <button onclick="libBookAction='loaned';renderLibrary()" style="width:100%;padding:15px;background:${b.available?"linear-gradient(135deg,#6C63FF,#A18CD1)":"#F0F0F8"};border:none;border-radius:16px;color:${b.available?"white":"#BBB"};font-weight:800;font-size:15px;cursor:${b.available?"pointer":"not-allowed"}" ${b.available?"":"disabled"}>${b.available?"대출 신청":"대출 불가 (반납 대기 중)"}</button>
+          <button onclick="libBookAction='reserved';renderLibrary()" style="width:100%;padding:15px;background:#F8F8FC;border:1.5px solid #E0E0EC;border-radius:16px;color:#555;font-weight:700;font-size:14px;cursor:pointer">🔔 예약 신청</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const cats = ["의학","보건","방사선","임상","심리"];
+
+  // 검색창이 이미 존재하면 innerHTML 전체를 재생성하지 않고 결과만 업데이트
+  const alreadyRendered = !!document.getElementById("libQueryInput");
+  if (!alreadyRendered) {
+    el.innerHTML = `
+      <div style="padding:20px 22px">
+        <div style="color:#AAA;font-size:12px">광주보건대학교 도서관</div>
+        <div style="color:#1a1a2e;font-size:22px;font-weight:900;letter-spacing:-0.5px;margin-bottom:20px">도서 검색</div>
+        <div id="libTabRow" style="display:flex;gap:8px;margin-bottom:20px"></div>
+        <div id="libMainArea"></div>
+      </div>`;
+  }
+
+  // 탭 버튼 업데이트
+  document.getElementById("libTabRow").innerHTML =
+    [["search","🔍 도서검색"],["loans","📚 대출현황"]].map(([id,label])=>`
+    <button onclick="libLoanTab='${id}';renderLibrary()" style="background:${libLoanTab===id?"#6C63FF":"#F5F6FA"};border:${libLoanTab===id?"none":"1.5px solid #E0E0EC"};border-radius:20px;padding:7px 18px;color:${libLoanTab===id?"white":"#666"};font-size:12px;font-weight:${libLoanTab===id?700:400};cursor:pointer;position:relative">${label}${id==="loans"&&myLoanBooks.some(b=>b.daysLeft<=3)?'<span style="position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#FF6584;border-radius:4px"></span>':''}</button>`).join('');
+
+  if (libLoanTab === "loans") {
+    document.getElementById("libMainArea").innerHTML = `
+      <div style="color:#BBB;font-size:12px;margin-bottom:14px">현재 ${myLoanBooks.length}권 대출 중</div>
+      ${myLoanBooks.map(book=>`
+      <div style="background:#FAFAFC;border:${book.daysLeft<=3?"1px solid #FF658444":"1px solid #EBEBF5"};border-left:3px solid ${book.daysLeft<=3?"#FF6584":"#43C6AC"};border-radius:16px;padding:16px 18px;margin-bottom:10px">
+        <div style="color:#1a1a2e;font-weight:700;font-size:14px">${book.title}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <span style="color:#AAA;font-size:12px">반납기한 ${book.dueDate}</span>
+          <span style="background:${book.daysLeft<=3?"#FF658420":"#43C6AC20"};color:${book.daysLeft<=3?"#FF6584":"#43C6AC"};font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px">D-${book.daysLeft}</span>
+        </div>
+        ${book.daysLeft<=3?`<div style="margin-top:10px"><button style="background:#FF658422;border:1px solid #FF658455;border-radius:10px;padding:7px 16px;color:#FF6584;font-size:11px;font-weight:700;cursor:pointer">연장 신청</button></div>`:''}
+      </div>`).join('')}
+      <div style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:16px;padding:14px 18px;margin-top:4px">
+        <div style="color:#AAA;font-size:12px;margin-bottom:6px">대출 현황</div>
+        <div style="display:flex;gap:20px">
+          <div><span style="color:#1a1a2e;font-weight:700">2</span><span style="color:#AAA;font-size:12px"> / 5권</span></div>
+          <div><span style="color:#F7971E;font-weight:700">1</span><span style="color:#AAA;font-size:12px"> 반납 임박</span></div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // 검색 탭 — input은 최초 1회만 생성, 결과만 매번 업데이트
+  const mainArea = document.getElementById("libMainArea");
+  if (!document.getElementById("libQueryInput")) {
+    mainArea.innerHTML = `
+      <div style="position:relative;margin-bottom:16px">
+        <span style="position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none">🔍</span>
+        <input type="text" id="libQueryInput" placeholder="책 제목, 저자명으로 검색" style="padding:14px 44px 14px 46px">
+        <button id="libClearBtn" onclick="libQuery='';document.getElementById('libQueryInput').value='';renderLibResults()" style="display:none;position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:#BBB;font-size:18px;cursor:pointer;padding:0">✕</button>
+      </div>
+      <div id="libCatRow" class="hscroll" style="display:flex;gap:8px;margin-bottom:24px"></div>
+      <div id="libResults"></div>`;
+
+    // input 이벤트 — 값만 저장하고 결과 영역만 업데이트
+    document.getElementById("libQueryInput").addEventListener("input", function() {
+      libQuery = this.value;
+      document.getElementById("libClearBtn").style.display = libQuery ? "block" : "none";
+      renderLibResults();
+    });
+  }
+
+  // 카테고리 버튼 업데이트
+  document.getElementById("libCatRow").innerHTML =
+    cats.map(cat=>`<button onclick="libCategoryFilter=libCategoryFilter==='${cat}'?'전체':'${cat}';renderLibResults()" style="background:${libCategoryFilter===cat?"#6C63FF":"#F5F6FA"};border:${libCategoryFilter===cat?"none":"1.5px solid #E0E0EC"};border-radius:20px;padding:7px 16px;color:${libCategoryFilter===cat?"white":"#666"};font-size:12px;font-weight:${libCategoryFilter===cat?700:400};cursor:pointer;white-space:nowrap;flex-shrink:0">${cat}</button>`).join('');
+
+  renderLibResults();
+}
+
+function renderLibResults() {
+  const cats = ["의학","보건","방사선","임상","심리"];
+  const isSearching = libQuery.trim().length > 0 || libCategoryFilter !== "전체";
+  const filtered = libraryDB.filter(b => {
+    const mc = libCategoryFilter === "전체" || b.category === libCategoryFilter;
+    const mq = libQuery === "" || b.title.includes(libQuery) || b.author.includes(libQuery);
+    return mc && mq;
+  });
+
+  // 카테고리 버튼 상태 갱신
+  const catRow = document.getElementById("libCatRow");
+  if (catRow) {
+    catRow.innerHTML = cats.map(cat=>`<button onclick="libCategoryFilter=libCategoryFilter==='${cat}'?'전체':'${cat}';renderLibResults()" style="background:${libCategoryFilter===cat?"#6C63FF":"#F5F6FA"};border:${libCategoryFilter===cat?"none":"1.5px solid #E0E0EC"};border-radius:20px;padding:7px 16px;color:${libCategoryFilter===cat?"white":"#666"};font-size:12px;font-weight:${libCategoryFilter===cat?700:400};cursor:pointer;white-space:nowrap;flex-shrink:0">${cat}</button>`).join('');
+  }
+
+  const resultsEl = document.getElementById("libResults");
+  if (!resultsEl) return;
+
+  if (!isSearching) {
+    resultsEl.innerHTML = `
+      <div style="text-align:center;padding:40px 0 20px">
+        <div style="font-size:52px;margin-bottom:16px">📗</div>
+        <div style="color:#888;font-size:15px;font-weight:600;margin-bottom:8px">도서를 검색해보세요</div>
+        <div style="color:#CCC;font-size:13px;line-height:1.7">책 제목이나 저자 이름을 입력하거나<br>위 카테고리를 선택하세요</div>
+        <div style="margin-top:32px;display:flex;flex-direction:column;gap:10px;text-align:left">
+          ${[{icon:"🕘",label:"도서관 운영시간",value:"평일 09:00 – 21:00"},{icon:"📦",label:"1인 최대 대출",value:"5권 / 14일"},{icon:"🔄",label:"대출 연장",value:"반납일 3일 전부터 가능"}].map(info=>`
+          <div style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px">
+            <span style="font-size:20px">${info.icon}</span>
+            <div><div style="color:#AAA;font-size:11px">${info.label}</div><div style="color:#444;font-size:13px;font-weight:600;margin-top:2px">${info.value}</div></div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  resultsEl.innerHTML = `
+    <div style="color:#CCC;font-size:11px;margin-bottom:12px">${filtered.length}권의 도서</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${filtered.map((book,i)=>`
+      <div data-libidx="${i}" style="background:#fff;border:1.5px solid #EBEBF5;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;box-shadow:0 1px 4px rgba(108,99,255,0.05)">
+        <div style="width:46px;height:62px;background:${book.available?"#6C63FF12":"#F5F5FA"};border:1px solid ${book.available?"#6C63FF33":"#EBEBF5"};border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${book.cover}</div>
+        <div style="flex:1;min-width:0">
+          <div style="color:#1a1a2e;font-weight:700;font-size:13px;line-height:1.4;margin-bottom:3px">${book.title}</div>
+          <div style="color:#AAA;font-size:11px">${book.author} · ${book.year}</div>
+          <div style="margin-top:7px"><span style="background:${book.available?"#E6FAF7":"#FFF0F3"};color:${book.available?"#43C6AC":"#FF6584"};font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px">${book.available?"대출가능":"대출중"}</span></div>
+        </div>
+        <span style="color:#DDD;font-size:18px;flex-shrink:0">›</span>
+      </div>`).join('')}
+      ${filtered.length===0?`<div style="text-align:center;padding:48px 0;color:#CCC"><div style="font-size:36px;margin-bottom:10px">📭</div><div style="font-size:14px">검색 결과가 없어요</div></div>`:''}
+    </div>`;
+
+  document.querySelectorAll("[data-libidx]").forEach(el => {
+    el.onclick = () => { libSelectedBook = filtered[el.dataset.libidx]; renderLibrary(); };
+  });
+}
+
+// ─── MEAL ─────────────────────────────────────────────────────────────────────
+function openMeal() {
+  document.getElementById("mealOverlay").classList.remove("hidden");
+  mealSelected = null;
+  renderMeal();
+}
+function closeMeal() { document.getElementById("mealOverlay").classList.add("hidden"); }
+function renderMeal() {
+  const el = document.getElementById("mealContent");
+  const courses = [todayMeal.courseA,todayMeal.courseB,todayMeal.special,todayMeal.ramen];
+  if (mealSelected) {
+    const s = mealSelected;
+    el.innerHTML = `
+      <div style="padding:20px 22px">
+        <button onclick="mealSelected=null;renderMeal()" style="background:none;border:none;color:#AAA;font-size:13px;cursor:pointer;padding:0;margin-bottom:24px">← 학식 메뉴</button>
+        <div style="background:linear-gradient(135deg,${s.color}18,${s.color}08);border:1.5px solid ${s.color}44;border-radius:24px;padding:24px 22px;margin-bottom:22px;text-align:center">
+          <div style="font-size:52px;margin-bottom:10px">${s.emoji}</div>
+          <div style="background:${s.color}22;color:${s.color};font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;display:inline-block;margin-bottom:10px">${s.label}</div>
+          <div style="color:#1a1a2e;font-size:22px;font-weight:900;margin-bottom:6px">${s.main}</div>
+          <div style="color:#AAA;font-size:13px">${todayMeal.date}</div>
+        </div>
+        <div style="background:#FAFAFC;border:1px solid #EBEBF5;border-radius:18px;overflow:hidden;margin-bottom:14px">
+          <div style="padding:12px 18px;border-bottom:1px solid #F0F0F8;color:#AAA;font-size:11px;font-weight:700;letter-spacing:1px">구성 메뉴</div>
+          ${s.items.map((item,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:13px 18px;${i<s.items.length-1?"border-bottom:1px solid #F4F4FC":""}"><div style="width:6px;height:6px;border-radius:3px;background:${s.color};flex-shrink:0"></div><span style="color:#444;font-size:14px">${item}</span></div>`).join('')}
+        </div>
+        <div style="display:flex;gap:10px">
+          <div style="flex:1;background:#FAFAFC;border:1px solid #EBEBF5;border-radius:16px;padding:14px;text-align:center">
+            <div style="color:#BBB;font-size:11px;margin-bottom:4px">칼로리</div>
+            <div style="color:${s.color};font-size:18px;font-weight:900">${s.kcal}<span style="font-size:11px;color:#BBB"> kcal</span></div>
+          </div>
+          <div style="flex:1;background:#FAFAFC;border:1px solid #EBEBF5;border-radius:16px;padding:14px;text-align:center">
+            <div style="color:#BBB;font-size:11px;margin-bottom:4px">가격</div>
+            <div style="color:${s.color};font-size:18px;font-weight:900">${s.price}</div>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div style="padding:20px 22px">
+      <div style="color:#AAA;font-size:12px">광주보건대학교 학생식당</div>
+      <div style="color:#1a1a2e;font-size:22px;font-weight:900;letter-spacing:-0.5px;margin-bottom:4px">오늘의 학식</div>
+      <div style="color:#BBB;font-size:13px;margin-bottom:22px">${todayMeal.date}</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        ${courses.map((course,i)=>`
+        <div data-mealidx="${i}" style="background:#FAFAFC;border:1px solid ${course.color}30;border-left:3px solid ${course.color};border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer">
+          <div style="width:52px;height:52px;flex-shrink:0;background:${course.color}18;border:1px solid ${course.color}33;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px">${course.emoji}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span style="background:${course.color}22;color:${course.color};font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px">${course.label}</span>
+              <span style="color:#CCC;font-size:11px">${course.price}</span>
+            </div>
+            <div style="color:#1a1a2e;font-weight:700;font-size:15px;margin-bottom:3px">${course.main}</div>
+            <div style="color:#AAA;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${course.items.slice(0,3).join(" · ")}${course.items.length>3?" ···":""}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0"><div style="color:${course.color};font-size:12px;font-weight:700">${course.kcal}</div><div style="color:#CCC;font-size:10px">kcal</div></div>
+        </div>`).join('')}
+      </div>
+      <div style="margin-top:20px;background:#FAFAFC;border:1px solid #F0F0F8;border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:16px">🕐</span>
+        <div><div style="color:#888;font-size:12px;font-weight:600">학식 운영시간</div><div style="color:#BBB;font-size:11px;margin-top:2px">조식 07:30–09:00 · 중식 11:30–13:30 · 석식 17:00–19:00</div></div>
+      </div>
+    </div>`;
+  document.querySelectorAll("[data-mealidx]").forEach(el=>{
+    el.onclick=()=>{ mealSelected=courses[el.dataset.mealidx]; renderMeal(); };
+  });
+}
+
+// ─── MODALS ───────────────────────────────────────────────────────────────────
+function openNotice(id) {
+  const n = notices.find(x=>x.id===id);
+  document.getElementById("noticeCat").textContent = n.category;
+  document.getElementById("noticeTitle").textContent = n.title;
+  document.getElementById("noticeDate").textContent = n.date+" · 광주보건대학교";
+  document.getElementById("noticeLinkBtn").href = n.url;
+  document.getElementById("noticeModal").classList.remove("hidden");
+}
+function closeNoticeModal() { document.getElementById("noticeModal").classList.add("hidden"); }
+
+function openCosmos() {
+  const features = [
+    ['📹','온라인 강의 수강','동영상 강의 시청 및 출석 처리'],
+    ['📝','과제 제출','과제 업로드 및 기한 확인'],
+    ['📢','강의 공지','교수님 공지사항 확인'],
+    ['💬','학습 Q&A','질문 및 토론 게시판']
+  ];
+  document.getElementById("cosmosSheet").innerHTML = `
+    <div class="sheet-handle"></div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:22px">
+      <div style="width:60px;height:60px;background:linear-gradient(135deg,#E6FAF7,#B2F0E8);border:1.5px solid #43C6AC55;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px">🌸</div>
+      <div><div style="font-size:22px;font-weight:900;color:#1a1a2e">코스모스</div><div style="color:#43C6AC;font-size:13px;margin-top:3px">광주보건대학교 LMS 강의 앱</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+      ${features.map(f=>`
+      <div style="display:flex;align-items:center;gap:12px;background:#F5F6FA;border-radius:14px;padding:12px 16px">
+        <span style="font-size:20px">${f[0]}</span>
+        <div><div style="color:#1a1a2e;font-weight:600;font-size:13px">${f[1]}</div><div style="color:#999;font-size:11px;margin-top:1px">${f[2]}</div></div>
+      </div>`).join('')}
+    </div>
+    <div style="background:#E6FAF7;border:1px solid #43C6AC44;border-radius:12px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px">📱</span>
+      <span style="color:#666;font-size:12px">앱스토어 / 플레이스토어에서 <span style="color:#43C6AC;font-weight:700">코스모스</span> 검색 후 설치하세요</span>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button onclick="closeCosmosModal()" style="flex:1;padding:15px;background:#F5F6FA;border:1.5px solid #E0E0EC;border-radius:14px;color:#888;font-weight:700;font-size:14px;cursor:pointer">닫기</button>
+      <button style="flex:2;padding:15px;background:linear-gradient(135deg,#43C6AC,#38B2A0);border:none;border-radius:14px;color:#1a1a2e;font-weight:800;font-size:14px;cursor:pointer">코스모스 앱 열기 →</button>
+    </div>`;
+  document.getElementById("cosmosModal").classList.remove("hidden");
+}
+function closeCosmosModal() { document.getElementById("cosmosModal").classList.add("hidden"); }
+
+function openCredits() {
+  const items = [
+    {label:'전공필수',cur:51,req:67,color:'#6C63FF',met:false},
+    {label:'전공기초·인문사회',cur:20,req:8,color:'#43C6AC',met:true},
+    {label:'전공선택',cur:4,req:5,color:'#FF6584',met:false},
+    {label:'교양',cur:25,req:25,color:'#F7971E',met:true}
+  ];
+  document.getElementById("creditsSheet").innerHTML = `
+    <div class="sheet-handle"></div>
+    <div style="font-size:20px;font-weight:900;margin-bottom:4px;color:#1a1a2e">이수학점 현황</div>
+    <div style="color:#AAA;font-size:13px;margin-bottom:22px">졸업기준 130학점 이상</div>
+    <div style="background:#F0EFFE;border:1px solid #D8D5FF;border-radius:16px;padding:16px 18px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <span style="color:#1a1a2e;font-weight:800;font-size:15px">총 이수학점</span>
+        <span style="color:#6C63FF;font-weight:900;font-size:18px">100 <span style="color:#AAA;font-size:13px;font-weight:400">/ 130</span></span>
+      </div>
+      <div style="background:#DDD8FF;border-radius:6px;height:8px">
+        <div style="width:76.9%;height:100%;border-radius:6px;background:linear-gradient(90deg,#6C63FF,#A18CD1)"></div>
+      </div>
+      <div style="color:#AAA;font-size:11px;margin-top:6px">30학점 남음</div>
+    </div>
+    ${items.map(item=>`
+    <div style="background:#fff;border:1.5px solid #EBEBF5;border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 4px rgba(108,99,255,0.05)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:13px;font-weight:700;color:#1a1a2e">${item.label}</span>
+          <span style="background:${item.met?'#E6FAF7':'#FFF0F3'};color:${item.met?'#43C6AC':'#FF6584'};font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px">${item.met?'✓ 충족':'미충족'}</span>
+        </div>
+        <span style="color:${item.met?'#43C6AC':'#FF6584'};font-weight:800;font-size:14px">${item.cur}<span style="color:#CCC;font-size:11px;font-weight:400">/${item.req}</span></span>
+      </div>
+      <div style="background:#F0F0F8;border-radius:4px;height:5px">
+        <div style="width:${Math.min(item.cur/item.req*100,100)}%;height:100%;border-radius:4px;background:${item.color}"></div>
+      </div>
+    </div>`).join('')}
+    <button onclick="closeCredits()" style="width:100%;margin-top:8px;padding:14px;background:#F5F6FA;border:1.5px solid #E0E0EC;border-radius:14px;color:#888;font-size:14px;font-weight:700;cursor:pointer">닫기</button>`;
+  document.getElementById("creditsModal").classList.remove("hidden");
+}
+function closeCredits() { document.getElementById("creditsModal").classList.add("hidden"); }
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderHome();
+renderPortal();
+</script>
+</body>
+</html>
